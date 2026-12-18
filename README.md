@@ -2,6 +2,8 @@
 
 A real-time, photoreal 3D walk through one of Japan's best-known level crossings — 鎌倉高校前1号踏切 — rendered in the browser with [three.js](https://threejs.org/) r187.
 
+**▶ Try it online: <https://kuroega.github.io/kamakura-crossing/>** (a desktop browser with WebGPU works best; the first load takes 10–20 seconds)
+
 ![The classic view down the slope to the crossing and Sagami Bay](docs/images/slope.jpg)
 
 The scene was built from an original prompt by [@norio on X](https://x.com/norio/status/2132485780388073814).
