@@ -1,15 +1,15 @@
 {
-  "name": "scratch-2026-12-16-35ff3d",
+  "name": "kamakura-crossing",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "description": "Real-time photoreal 3D walk through Kamakura-Kōkō-mae crossing No. 1 at golden hour (three.js WebGPU)",
+  "license": "MIT",
+  "private": true,
   "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs 8123",
+    "build": "node tools/build.mjs",
+    "textures": "node tools/gen-textures.mjs"
+  },
   "dependencies": {
     "three": "^0.187.0"
   },
