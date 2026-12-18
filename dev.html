@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dev harness</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font:12px/1.4 system-ui,sans-serif;color:#ddd}
+  #hud{position:fixed;left:8px;top:8px;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:4px;white-space:pre;pointer-events:none}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.webgpu.js",
+  "three/webgpu": "./node_modules/three/build/three.webgpu.js",
+  "three/tsl": "./node_modules/three/build/three.tsl.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hud"></div>
+<script type="module" src="./src/dev/harness.js"></script>
+</body>
+</html>

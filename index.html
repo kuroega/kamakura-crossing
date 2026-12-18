@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>鎌倉高校前1号踏切の夕景</title>
+<meta name="claude:search" content="鎌倉高校前の踏切から七里ヶ浜と江ノ島を望む夕暮れの坂道を、ボディカメラ視点で歩けるリアルタイム3Dシーン。キーボードとマウスで、または自動散歩で坂を下り、遮断機と赤い警報灯、緑とクリームの路面電車、国道134号の車、西日にきらめく相模湾を間近に見られる。WebGPUによるフォトリアルな描画と環境音つきのウォーキングシミュレーター。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f4efe2;--dim:#bdb6a4;--panel:rgba(9,11,10,.8);--green:#0e5a3b;--cream:#efe3c2;--red:#e5392b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#050505;color:var(--ink);overflow:hidden;font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif}
+#stage,#stage canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+section{position:fixed;left:max(16px,4vw);bottom:max(16px,4vh);width:min(580px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--panel);border-radius:14px;padding:clamp(18px,3vw,30px)}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 12px;font-weight:700}
+p{margin:0 0 16px;color:var(--dim);max-width:62ch}
+#step{margin:0 0 12px}
+.track{height:4px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
+#bar{height:100%;width:2%;background:var(--cream);transition:width .25s}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+#go{background:var(--cream);color:var(--green);font-weight:700;font-size:18px;padding:0 28px;margin:2px 0 20px}
+#go:disabled,#auto:disabled{opacity:.5;cursor:wait}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 20px}.acts #go{margin:0}
+#auto{background:transparent;color:var(--cream);border:2px solid var(--cream);font-weight:700;font-size:16px;padding:0 22px}
+dl{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 18px;margin:0 0 18px;font-size:15px}
+dl div{display:contents}
+dt{color:var(--ink);font-weight:700;white-space:nowrap}
+dd{margin:0;color:var(--dim)}
+.q{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;font-size:15px;color:var(--dim)}
+.q button{background:rgba(255,255,255,.08);color:var(--ink);padding:0 16px}
+.q button[aria-pressed=true]{background:var(--green);color:var(--cream)}
+.touch{font-size:14px;margin:0}
+.hud{position:fixed;inset:0;pointer-events:none;font:13px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#fff;text-shadow:0 0 2px #000,0 1px 3px #000;opacity:.86}
+.hud div{position:absolute}
+.rec{left:22px;top:18px;font-weight:700}
+.rec i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:-1px;animation:blink 1s steps(2) infinite}
+#clock{right:22px;top:18px}
+.cam{left:22px;bottom:18px}
+#geo{right:22px;bottom:18px}
+#stats{right:22px;bottom:38px;opacity:.55}
+#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px}
+@keyframes blink{50%{opacity:.15}}
+html:not(.live) .hud,html.shot .hud,html.shot section{display:none}
+html.failed #bar{background:var(--red)}
+@media(max-width:600px){section{left:12px;right:12px;bottom:12px;width:auto}dl{font-size:14px}.hud{font-size:11px}#stats{display:none}}
+@media(prefers-reduced-motion:reduce){.rec i{animation:none}#bar{transition:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.webgpu.js",
+  "three/webgpu": "./node_modules/three/build/three.webgpu.js",
+  "three/tsl": "./node_modules/three/build/three.tsl.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div class="hud" id="hud">
+  <div class="rec"><i></i>REC</div>
+  <div id="clock"></div>
+  <div class="cam">BODY CAM 03 · 4K 30P</div>
+  <div id="stats"></div>
+  <div id="geo"></div>
+</div>
+<section id="load">
+  <h1>鎌倉高校前 1号踏切</h1>
+  <p id="step">読み込み中</p>
+  <div class="track"><div id="bar"></div></div>
+</section>
+<section id="card" hidden>
+  <h1>鎌倉高校前 1号踏切</h1>
+  <p>12月16日、午後4時21分。江ノ島の方角から低い西日が差し、坂の下で相模湾が光っています。</p>
+  <div class="acts"><button id="go" disabled>歩き始める</button><button id="auto" disabled>自動で散歩する</button></div>
+  <dl>
+    <div><dt>W A S D / 矢印</dt><dd>歩く（Shift で小走り）</dd></div>
+    <div><dt>マウス</dt><dd>見回す（クリックで視点固定、ドラッグでも可）</dd></div>
+    <div><dt>P</dt><dd>自動で散歩（坂の上 → 踏切 → 海沿いの歩道）</dd></div>
+    <div><dt>1 〜 5</dt><dd>坂の上・踏切・海沿いの歩道・砂浜・線路脇へ移動</dd></div>
+    <div><dt>H ・ M ・ G</dt><dd>HUD・音・間接光の切り替え</dd></div>
+    <div><dt>[ ]</dt><dd>太陽の高さを変える</dd></div>
+    <div><dt>Esc</dt><dd>一時停止</dd></div>
+  </dl>
+  <div class="q" role="group" aria-label="画質"><span>画質</span><button id="q-low" data-q="low" aria-pressed="false">軽量</button><button id="q-medium" data-q="medium" aria-pressed="false">標準</button><button id="q-high" data-q="high" aria-pressed="false">高画質</button></div>
+  <p class="touch">タッチ操作：画面の左半分をドラッグで移動、右半分で見回し。</p>
+</section>
+<div id="toast" hidden></div>
+<script type="module" src="./src/boot.js"></script>
+</body>
+</html>
