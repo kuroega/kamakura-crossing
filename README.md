@@ -4,6 +4,8 @@ A real-time, photoreal 3D walk through one of Japan's best-known level crossings
 
 ![The classic view down the slope to the crossing and Sagami Bay](docs/images/slope.jpg)
 
+The scene was built from an original prompt by [@norio on X](https://x.com/norio/status/2132485780388073814).
+
 You walk as a first-person body cam from the top of the slope, down to the single-track crossing as a retro green-and-cream train passes, across Route 134 and along the seaside path of Shichirigahama, with Enoshima low in the sun across the bay.
 
 ## What's in the scene
